@@ -1,7 +1,7 @@
 // MMD Ground Viewer - Service Worker
 // Caches the app shell and bundled assets so the viewer starts offline.
 // Model/motion data itself lives in IndexedDB, not here.
-const CACHE_NAME = "mmd-ground-viewer-v6.7-pwa1";
+const CACHE_NAME = "mmd-ground-viewer-v6.8";
 const APP_SHELL = [
     "./",
     "./index.html",
