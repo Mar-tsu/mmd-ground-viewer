@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>MMD Ground Viewer</title>
+<meta name="description" content="地面の物理判定つきWeb MMDビューア (Babylon.js + babylon-mmd)" />
+<meta name="theme-color" content="#9cc5a5" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+<link rel="apple-touch-icon" href="./icons/icon.svg" />
+<style>:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}*{box-sizing:border-box}html,body{color:#e8eaf0;background:#9cc5a5;height:100%;margin:0;padding:0;font-family:Hiragino Kaku Gothic ProN,Noto Sans JP,system-ui,sans-serif;overflow:hidden}#canvasWrap{position:fixed;inset:0}#renderCanvas{touch-action:none;outline:none;width:100%;height:100%;display:block}#dropOverlay{color:#fff;z-index:40;pointer-events:none;text-align:center;background:#285aa059;border:2px dashed #7db4ff;justify-content:center;align-items:center;padding:16px;font-size:18px;display:none;position:absolute;inset:0}.hud{transition:opacity .25s}body.hud-hidden .hud{opacity:0;pointer-events:none}#statusToast{z-index:30;pointer-events:none;background:#181b21d1;border-radius:10px;max-width:min(70vw,520px);padding:7px 12px;position:fixed;top:10px;left:10px}#status{color:#a7e8b0;word-break:break-all;font-size:11.5px;line-height:1.45}#status:empty{display:none}#statusToast:has(#status:empty){display:none}#status.error{color:#ff9c9c}#texWarn{z-index:31;color:#ffe1a1;background:#5e3e08eb;border:1px solid #d8a33c;border-radius:10px;max-width:min(92vw,640px);padding:8px 14px;font-size:12px;line-height:1.5;display:none;position:fixed;top:10px;left:50%;transform:translate(-50%)}#rail{z-index:30;background:#1a1d24e0;border-radius:999px;flex-direction:column;gap:4px;padding:8px 5px;display:flex;position:fixed;top:50%;right:12px;transform:translateY(-50%);box-shadow:0 4px 18px #00000059}#rail button{color:#f2f4f8;cursor:pointer;background:0 0;border:none;border-radius:50%;justify-content:center;align-items:center;width:42px;height:42px;padding:0;display:flex}#rail button:hover{background:#ffffff24}#rail button.active{background:#ffffff38}#rail button svg{width:22px;height:22px}#rail .sep{background:#ffffff2e;height:1px;margin:3px 8px}.panel{z-index:29;background:#16191ff0;border:1px solid #3a4152;border-radius:14px;width:min(300px,84vw);padding:12px 14px;font-size:12px;display:none;position:fixed;right:70px;box-shadow:0 8px 28px #0006}.panel.open{display:block}.panel h2{color:#c9d2e4;border-bottom:1px solid #333845;margin:12px 0 6px;padding-bottom:4px;font-size:12px}.panel h2:first-child{margin-top:0}#menuPanel{top:12px;bottom:96px;overflow-y:auto}#posPanel,#infoPanel{top:50%;transform:translateY(-50%)}.panel button,.panel .filebtn{color:#e8eaf0;cursor:pointer;background:#2b303d;border:1px solid #454c5e;border-radius:6px;padding:5px 10px;font-size:12px;display:inline-block}.panel button:hover,.panel .filebtn:hover{background:#394052}.panel input[type=file]{display:none}.panel .row{flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;display:flex}.panel .row>span.label{color:#9aa3b5;font-size:11px}.panel label.chk{cursor:pointer;-webkit-user-select:none;user-select:none;align-items:center;gap:4px;font-size:12px;display:inline-flex}.panel input[type=range]{accent-color:#3ec6dd;flex:1;min-width:70px}.panel .slider-val{color:#c9d2e4;text-align:right;font-variant-numeric:tabular-nums;min-width:34px;font-size:11px}.lib-item{border-bottom:1px solid #262a34;align-items:center;gap:6px;padding:4px 0;display:flex}.lib-item .name{text-overflow:ellipsis;white-space:nowrap;flex:1;overflow:hidden}.slot-item .name{cursor:pointer}.slot-item.selected{background:#3ec6dd29;border-radius:6px}.slot-item.selected .name{color:#aee9f5}.lib-item button{padding:2px 7px;font-size:11px}.empty{color:#7c8496;font-size:11px}.hint{color:#7c8496;font-size:11px;line-height:1.55}#infoPanel dl{grid-template-columns:auto 1fr;gap:4px 10px;margin:0;display:grid}#infoPanel dt{color:#9aa3b5;white-space:nowrap}#infoPanel dd{word-break:break-all;margin:0}#posPanel .grid{grid-template-columns:1fr 1fr;gap:6px;display:grid}#posPanel .grid button{width:100%}#studioPanel{z-index:29;color:#e9edef;background:#1d262bf7;border:1px solid #3c474e;border-radius:18px;flex-direction:column;width:min(408px,88vw);display:none;position:fixed;top:12px;bottom:96px;right:66px;overflow:hidden;box-shadow:0 10px 34px #00000073}#studioPanel.open{display:flex}.studio-head{border-bottom:1px solid #333f46;flex:none;justify-content:space-between;align-items:center;padding:16px 18px 12px;display:flex}.studio-title{letter-spacing:.02em;font-size:17px;font-weight:700}#studioCloseBtn{color:#dfe6ea;cursor:pointer;background:#333f46;border:none;border-radius:9px;width:34px;height:34px;font-size:16px;line-height:1}#studioCloseBtn:hover{background:#414f57}.studio-body{flex:1;min-height:0;display:flex}.studio-rail{border-right:1px solid #333f46;flex-direction:column;flex:none;align-items:center;gap:2px;width:58px;padding:10px 0;display:flex;overflow-y:auto}.studio-rail button{color:#aeb9bf;cursor:pointer;background:0 0;border:none;border-radius:11px;flex:none;justify-content:center;align-items:center;width:42px;height:42px;padding:0;display:flex}.studio-rail button svg{width:21px;height:21px}.studio-rail button:hover{background:#ffffff14}.studio-rail button.selected{color:#fff;background:#48545c}.studio-rail button.disabled{opacity:.42;cursor:default}.studio-rail button.disabled:hover{background:0 0}.studio-content{flex:1;min-width:0;padding:14px 16px 18px;font-size:12.5px;overflow-y:auto}.studio-tab-head{border-bottom:1px solid #333f46;align-items:center;gap:8px;padding-bottom:10px;font-size:13.5px;font-weight:700;display:flex}.studio-tab-head svg{width:17px;height:17px}.studio-help{color:#aeb9bf;cursor:pointer;background:0 0;border:1.5px solid #7d8b93;border-radius:50%;justify-content:center;align-items:center;width:20px;height:20px;padding:0;font-size:11px;display:inline-flex}.studio-sec{border-bottom:1px solid #333f46;padding:14px 0 16px}.studio-sec:last-child{border-bottom:none}.studio-sec h3{margin:0 0 8px;font-size:14px}.studio-desc{color:#9fadb5;margin:0 0 12px;font-size:12px;line-height:1.65}.studio-wide-btn{color:#eef2f4;cursor:pointer;background:#37434b;border:none;border-radius:8px;width:100%;padding:11px 10px;font-size:12.5px}.studio-wide-btn:hover{background:#43525c}.studio-wide-btn:disabled{opacity:.45;cursor:default}.studio-wide-btn:disabled:hover{background:#37434b}.studio-label{color:#c7d0d5;margin:0 0 6px;font-size:12px;display:block}.studio-save-row{gap:8px;display:flex}#sceneNameInput{color:#eef2f4;background:#2b363d;border:1px solid #47555f;border-radius:8px;outline:none;flex:1;min-width:0;padding:10px 12px;font-size:12.5px}#sceneNameInput:focus{border-color:#6b7f8a}#sceneNameInput::placeholder{color:#75828b}#sceneSaveBtn{color:#eef2f4;cursor:pointer;background:#37434b;border:none;border-radius:8px;flex:none;padding:10px 16px;font-size:12.5px}#sceneSaveBtn:hover{background:#43525c}.scene-card{background:#28333a;border:1px solid #3a464e;border-radius:10px;margin:0 0 10px;padding:10px 12px}.scene-card .scene-name{word-break:break-all;margin-bottom:8px;font-size:13px;font-weight:600}.scene-card .scene-row{align-items:center;gap:8px;display:flex}.scene-card .scene-load{color:#eef2f4;cursor:pointer;background:#37434b;border:none;border-radius:7px;padding:8px 12px;font-size:12px}.scene-card .scene-load:hover{background:#43525c}.scene-card .scene-del{color:#e88f8f;cursor:pointer;background:0 0;border:none;margin-left:auto;padding:6px;display:flex}.scene-card .scene-del svg{width:16px;height:16px}.scene-card .scene-del:hover{color:#ffb3b3}.scene-card .scene-date{color:#7e8c94;font-variant-numeric:tabular-nums;margin-top:8px;font-size:11px}.studio-note{color:#7e8c94;margin-top:8px;font-size:11.5px;line-height:1.55}#integrityResult{white-space:pre-wrap;word-break:break-all}.studio-foot{border-top:1px solid #333f46;flex:none;padding:10px 14px}#legacyMenuBtn{color:#c7d0d5;cursor:pointer;background:0 0;border:1px solid #47555f;border-radius:8px;width:100%;padding:9px 10px;font-size:12px}#legacyMenuBtn:hover{background:#ffffff0f}#bottomBar{z-index:30;background:#16191feb;border-radius:14px;align-items:center;gap:10px;width:min(700px,94vw);padding:9px 14px;display:flex;position:fixed;bottom:14px;left:50%;transform:translate(-50%);box-shadow:0 6px 22px #00000059}#playPauseBtn{color:#fff;cursor:pointer;background:#394052;border:none;border-radius:50%;flex:none;justify-content:center;align-items:center;width:38px;height:38px;font-size:15px;display:flex}#playPauseBtn:hover{background:#49536b}#bottomBar .time{color:#c9d2e4;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11.5px}#seekBar{accent-color:#3ec6dd;cursor:pointer;flex:1;min-width:40px;height:4px}#speedWrap{flex:none;position:relative}#speedBtn{color:#c9d2e4;cursor:pointer;background:0 0;border:none;padding:6px 4px;font-size:12px}#speedBtn:hover{color:#fff}#speedMenu{background:#16191ff7;border:1px solid #3a4152;border-radius:10px;min-width:92px;padding:4px;display:none;position:absolute;bottom:calc(100% + 10px);right:0;box-shadow:0 8px 24px #00000073}#speedMenu.open{display:block}#speedMenu button{color:#e8eaf0;cursor:pointer;text-align:left;background:0 0;border:none;border-radius:6px;align-items:center;gap:6px;width:100%;padding:6px 10px;font-size:12.5px;display:flex}#speedMenu button:hover{background:#ffffff1f}#speedMenu .check{color:#3ec6dd;flex:none;width:12px}#moveModeIndicator{z-index:27;color:#cfeeff;pointer-events:none;white-space:nowrap;text-overflow:ellipsis;background:#183c5aeb;border:1px solid #3ec6dd;border-radius:999px;max-width:94vw;padding:6px 14px;font-size:12px;display:none;position:fixed;top:10px;left:50%;overflow:hidden;transform:translate(-50%)}#moveModeIndicator.show{display:block}body.hud-hidden #moveModeIndicator{display:none}#saveToast{z-index:32;color:#a7e8b0;opacity:0;pointer-events:none;background:#181b21e6;border:1px solid #4a7d5a;border-radius:10px;max-width:min(80vw,420px);padding:7px 12px;font-size:12px;transition:opacity .3s;position:fixed;bottom:14px;right:12px}#saveToast.show{opacity:1}#centerToast{z-index:28;color:#fff;text-shadow:0 2px 12px #0000008c;opacity:0;pointer-events:none;font-size:30px;font-weight:700;transition:opacity .35s;position:fixed;top:42%;left:50%;transform:translate(-50%,-50%)}#centerToast.show{opacity:1;transition:opacity 80ms}#modelPickDialog{z-index:60;background:#0a0c108c;justify-content:center;align-items:center;padding:16px;display:none;position:fixed;inset:0}#modelPickDialog.open{display:flex}#modelPickDialog .pick-box{background:#16191ff7;border:1px solid #3a4152;border-radius:14px;flex-direction:column;width:min(430px,92vw);max-height:80vh;padding:16px 18px;display:flex;box-shadow:0 10px 34px #00000080}#modelPickDialog h2{margin:0 0 6px;font-size:14px}#modelPickDialog .hint{margin:0}#modelPickList{margin:8px 0 12px;overflow-y:auto}.pick-item{cursor:pointer;border-bottom:1px solid #262a34;align-items:center;gap:8px;padding:7px 6px;font-size:12.5px;display:flex}.pick-item:last-child{border-bottom:none}.pick-item input[type=checkbox]{accent-color:#3ec6dd;cursor:pointer;flex:none;width:16px;height:16px}.pick-item .pname{text-overflow:ellipsis;white-space:nowrap;flex:1;overflow:hidden}.pick-item .psize{color:#7c8496;font-variant-numeric:tabular-nums;flex:none;font-size:11px}.pick-actions{justify-content:flex-end;gap:8px;display:flex}.pick-actions button{color:#e8eaf0;cursor:pointer;background:#2b303d;border:1px solid #454c5e;border-radius:6px;padding:7px 16px;font-size:12.5px}.pick-actions button:hover{background:#394052}#modelPickLoadBtn{background:#24586c;border-color:#3ec6dd}#modelPickLoadBtn:hover{background:#2c6a83}#modelPickLoadBtn:disabled{opacity:.45;cursor:default;background:#24586c}</style>
+  <script type="module" crossorigin src="./assets/index-Cqg96de-.js"></script>
+</head>
+<body>
+<div id="canvasWrap">
+    <canvas id="renderCanvas"></canvas>
+    <div id="dropOverlay">ここにドロップ<br />モデル一式 (PMX/PMD + テクスチャ) / VMD</div>
+</div>
+
+<div id="statusToast" class="hud"><div id="status"></div></div>
+<div id="texWarn" class="hud"></div>
+<div id="centerToast"></div>
+<div id="moveModeIndicator">モデル移動モード: ドラッグでモデルを移動 (「モデル位置」ボタンで終了)</div>
+<div id="saveToast"></div>
+
+<div id="rail" class="hud">
+    <button id="menuBtn" type="button" title="メニュー" aria-label="メニュー">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <button id="viewBtn" type="button" title="視点変更" aria-label="視点変更">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <button id="posBtn" type="button" title="モデル位置" aria-label="モデル位置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>
+    </button>
+    <div class="sep"></div>
+    <button id="infoBtn" type="button" title="インフォメーション" aria-label="インフォメーション">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></svg>
+    </button>
+    <button id="hudBtn" type="button" title="HUD非表示 (復帰はキャンバスをダブルクリック)" aria-label="HUD非表示">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l16 16"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-2.7 3.1M6.6 6.9A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+    </button>
+</div>
+
+<div id="menuPanel" class="panel hud">
+    <div class="row">
+        <button id="studioOpenBtn" type="button" style="width:100%">スタジオメニューを開く（シーン保存など）</button>
+    </div>
+    <div class="row"><span class="hint" id="appVersionLabel"></span></div>
+    <h2>モーション</h2>
+    <div class="row">
+        <button id="menuPlayPauseBtn" type="button" style="width:100%">▶ 再生 / 一時停止</button>
+    </div>
+    <h2>モデル</h2>
+    <div class="row">
+        <label class="filebtn" for="modelFiles">ファイル選択 (PMX/PMD+テクスチャ)</label>
+        <input id="modelFiles" type="file" multiple accept=".pmx,.pmd,.png,.jpg,.jpeg,.bmp,.tga,.dds,.gif,.sph,.spa" />
+        <label class="filebtn" for="modelFolder">フォルダ選択</label>
+        <input id="modelFolder" type="file" webkitdirectory />
+    </div>
+    <div class="row">
+        <span class="label">モーション (選択中のモデルに割当):</span>
+        <label class="filebtn" for="motionFile">VMD選択</label>
+        <input id="motionFile" type="file" accept=".vmd" />
+    </div>
+    <h2>表示中のモデル <span id="slotCount">0/6</span></h2>
+    <p class="hint">モデルは最大6体まで同時表示できます。行をクリックすると選択中モデルが切り替わり、モーション割当・モデル位置・情報の対象になります。</p>
+    <div id="slotList"><div class="empty">表示中のモデルはありません</div></div>
+    <h2>表示・物理</h2>
+    <div class="row">
+        <label class="chk"><input id="physicsToggle" type="checkbox" checked /> 物理演算</label>
+        <label class="chk"><input id="groundToggle" type="checkbox" checked /> 地面の物理判定</label>
+    </div>
+    <div class="row">
+        <span class="label">物理の床の高さ:</span>
+        <input id="physicsFloorSlider" type="range" min="-2" max="3" step="0.1" value="0" />
+        <span class="slider-val" id="physicsFloorValue">0.0</span>
+    </div>
+    <p class="hint">見た目の床 (y=0) はそのままに、物理判定の床だけを上下します。スカートが放射状に広がったときに地面へ埋まって見える場合は、少し上げると裾が床の上に乗ります。</p>
+    <div class="row">
+        <button id="resetBtn" type="button">モデル位置リセット</button>
+    </div>
+    <h2>カメラ</h2>
+    <div class="row">
+        <span class="label">カメラ速度（近いとき）:</span>
+        <input id="camSpeedNearSlider" type="range" min="0.1" max="2" step="0.01" value="0.19" />
+        <span class="slider-val" id="camSpeedNearValue">0.19×</span>
+    </div>
+    <div class="row">
+        <span class="label">カメラ速度（遠いとき）:</span>
+        <input id="camSpeedFarSlider" type="range" min="0.1" max="2" step="0.01" value="1" />
+        <span class="slider-val" id="camSpeedFarValue">1.00×</span>
+    </div>
+    <p class="hint">カメラの回転・移動・ズームの速さです。モデルに寄ったときは「近いとき」、離れたときは「遠いとき」の値になり、その間は距離に応じてなめらかに変わります。</p>
+    <h2>保存 (IndexedDB)</h2>
+    <p class="hint">モデルとモーションは、読み込んだときに自動で保存されます (同名ファイルは上書き更新され、重複しません)。下のボタンは手動で保存し直す場合用です。</p>
+    <div class="row">
+        <button id="saveModelBtn" type="button">選択中のモデルを保存</button>
+        <button id="saveMotionBtn" type="button">選択中のモーションを保存</button>
+    </div>
+    <h2>保存済みモデル</h2>
+    <div id="modelLibrary"><div class="empty">保存済みモデルはありません</div></div>
+    <h2>保存済みモーション</h2>
+    <div id="motionLibrary"><div class="empty">保存済みモーションはありません</div></div>
+    <h2>使い方</h2>
+    <p class="hint">
+        カメラ: 左ドラッグ=回転 / 右ドラッグ=移動 / ホイール=ズーム (タッチ操作も可)。<br />
+        スペースキー: モーション再生/一時停止 (メニューを開いている間も使えます)。一時停止すると物理演算も一緒に止まります。<br />
+        モデルは最大6体まで追加でき、横並びに自動配置されます。各モデルに別々のモーションを割り当てて同時再生できます (再生/停止/シーク/速度は全モデル共通、シークの長さは最長のモーションに合わせます)。<br />
+        「地面の物理判定」をONにすると、髪やスカートの剛体が床ですり抜けずに止まります。地面は全モデル共通です。物理判定の床の高さは「物理の床の高さ」で見た目の床と別に調整できます。<br />
+        何も再生していないときは、揺れが収まると物理演算が自動で止まります (操作や再生で再開します)。<br />
+        テクスチャが表示されない場合は、テクスチャ画像も一緒に選ぶか、モデルフォルダごと読み込んでください。<br />
+        モデル/モーションは読み込み時に自動保存され、このブラウザ内に残ります。次回から一覧で追加できます。
+    </p>
+</div>
+
+<div id="posPanel" class="panel hud">
+    <h2>モデル位置</h2>
+    <p class="hint" id="posTargetName">対象: (モデルなし)</p>
+    <p class="hint">このパネルを開いている間は「モデル移動モード」です。キャンバスをドラッグすると、カメラではなく選択中のモデルが上下左右に移動します。閉じると通常のカメラ操作に戻ります。</p>
+    <div class="grid">
+        <button id="posUpBtn" type="button">上へ +1</button>
+        <button id="posDownBtn" type="button">下へ −1</button>
+        <button id="rotLBtn" type="button">左回転 45°</button>
+        <button id="rotRBtn" type="button">右回転 45°</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+        <button id="posResetBtn" type="button" style="width:100%">位置・回転リセット</button>
+    </div>
+</div>
+
+<div id="infoPanel" class="panel hud">
+    <h2>インフォメーション</h2>
+    <dl>
+        <dt>モデル</dt><dd id="infoModel">—</dd>
+        <dt>ファイル</dt><dd id="infoFile">—</dd>
+        <dt>剛体数</dt><dd id="infoBodies">—</dd>
+        <dt>テクスチャ</dt><dd id="infoTex">—</dd>
+        <dt>モーション</dt><dd id="infoMotion">—</dd>
+        <dt>長さ</dt><dd id="infoDuration">—</dd>
+    </dl>
+</div>
+
+<div id="studioPanel" class="hud">
+    <div class="studio-head">
+        <span class="studio-title">スタジオメニュー <span id="studioVersionLabel" style="font-size:12px;opacity:.7"></span></span>
+        <button id="studioCloseBtn" type="button" title="閉じる" aria-label="閉じる">✕</button>
+    </div>
+    <div class="studio-body">
+        <div class="studio-rail" id="studioRail"></div>
+        <div class="studio-content">
+            <div class="studio-tab-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                <span>スタジオの保存</span>
+                <button class="studio-help" id="studioSaveHelp" type="button" title="このタブについて">?</button>
+            </div>
+            <div class="studio-sec">
+                <h3>自動保存</h3>
+                <p class="studio-desc">直前の操作が自動的に保存されます。復元したいときは以下のボタンから復元できます。</p>
+                <button class="studio-wide-btn" id="autosaveRestoreBtn" type="button">自動保存から復元</button>
+                <div class="studio-note" id="autosaveInfo">自動保存はまだありません</div>
+            </div>
+            <div class="studio-sec">
+                <h3>名前を付けて保存</h3>
+                <p class="studio-desc">シーンに名前を付けて保存できます。再保存すると上書きします。複数件を保存できます。自動保存とは別枠です。</p>
+                <label class="studio-label" for="sceneNameInput">セーブデータ名</label>
+                <div class="studio-save-row">
+                    <input id="sceneNameInput" type="text" placeholder="シーンの名前を入力" />
+                    <button id="sceneSaveBtn" type="button">保存</button>
+                </div>
+            </div>
+            <div class="studio-sec">
+                <h3>保存したシーン</h3>
+                <div id="sceneList"><div class="empty">保存したシーンはありません</div></div>
+            </div>
+            <div class="studio-sec">
+                <h3>ストレージ整合性</h3>
+                <p class="studio-desc">残ったアセット情報や孤立ファイルを検査し、安全に回収します。</p>
+                <button class="studio-wide-btn" id="integrityBtn" type="button">検査・修復</button>
+                <div class="studio-note" id="integrityResult"></div>
+            </div>
+        </div>
+    </div>
+    <div class="studio-foot">
+        <button id="legacyMenuBtn" type="button">モデル読込・ライブラリ（従来メニュー）</button>
+    </div>
+</div>
+
+<div id="modelPickDialog" role="dialog" aria-modal="true" aria-labelledby="modelPickTitle">
+    <div class="pick-box">
+        <h2 id="modelPickTitle">読み込むモデルを選んでください</h2>
+        <p class="hint" id="modelPickNote"></p>
+        <div id="modelPickList"></div>
+        <div class="pick-actions">
+            <button id="modelPickCancelBtn" type="button">キャンセル</button>
+            <button id="modelPickLoadBtn" type="button">読み込む</button>
+        </div>
+    </div>
+</div>
+
+<div id="bottomBar" class="hud">
+    <button id="playPauseBtn" type="button" title="再生/一時停止 (スペースキー)">▶</button>
+    <span class="time" id="timeCurrent">0:00</span>
+    <input id="seekBar" type="range" min="0" max="0" step="0.01" value="0" />
+    <span class="time" id="timeTotal">0:00</span>
+    <div id="speedWrap">
+        <button id="speedBtn" type="button" title="再生速度">速度 1.00×</button>
+        <div id="speedMenu"></div>
+    </div>
+</div>
+
+</body>
+</html>
